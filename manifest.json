@@ -1,0 +1,11 @@
+{
+  "name": "Don Omar Radio Sessions",
+  "short_name": "Don Omar Radio",
+  "description": "Reproductor en vivo de Don Omar Radio Sessions",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d25",
+  "theme_color": "#090d25",
+  "icons": []
+}
