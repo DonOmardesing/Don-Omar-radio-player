@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080604">
+  <title>Don Omar Radio Sessions</title>
+  <meta name="description" content="Don Omar Radio Sessions en directo.">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #080604; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    main {
+      position: relative;
+      width: min(100%, 581px);
+      margin: 0 auto;
+      line-height: 0;
+    }
+    .approved-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    /* Zonas transparentes: conservan el aspecto exacto del diseño aprobado. */
+    .whatsapp-hotspot {
+      position: absolute;
+      left: 9.5%;
+      top: 68.4%;
+      width: 25%;
+      height: 16.5%;
+      display: block;
+      border: 0;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stream-hotspot {
+      position: absolute;
+      left: 32%;
+      top: 68.3%;
+      width: 36%;
+      height: 16.5%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stream-hotspot:focus-visible,
+    .whatsapp-hotspot:focus-visible {
+      outline: 2px solid #f4d18c;
+      outline-offset: 2px;
+    }
+    #radio-audio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      left: 0;
+      bottom: 0;
+    }
+    .status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Don Omar Radio Sessions">
+    <img
+      class="approved-art"
+      src="assets/diseno-aprobado.webp"
+      alt="Diseño aprobado de Don Omar Radio Sessions: estudio de radio, panel promocional y consola vintage con WhatsApp, indicador ON AIR, reloj y placa dorada."
+    >
+
+    <a
+      class="whatsapp-hotspot"
+      href="https://wa.me/573008150549?text=Hola%20Omar.%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20Radio%20Sessions."
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Abrir WhatsApp de Don Omar"
+    ></a>
+
+    <button
+      class="stream-hotspot"
+      id="stream-toggle"
+      type="button"
+      aria-label="Reproducir la radio"
+      title="Reproducir o pausar la radio"
+    ></button>
+
+    <audio id="radio-audio" preload="none" playsinline></audio>
+    <span class="status" id="stream-status" aria-live="polite">Radio pausada</span>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script>
+    const GCORE_HLS_URL = 'https://1129840.gvideo.io/cmaf/1129840_4985052/master.m3u8';
+    const audio = document.getElementById('radio-audio');
+    const toggle = document.getElementById('stream-toggle');
+    const status = document.getElementById('stream-status');
+    let hlsInstance = null;
+    let sourceReady = false;
+
+    function prepareStream() {
+      if (sourceReady) return;
+      sourceReady = true;
+
+      if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+        audio.src = GCORE_HLS_URL;
+        return;
+      }
+
+      if (window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hlsInstance.loadSource(GCORE_HLS_URL);
+        hlsInstance.attachMedia(audio);
+        hlsInstance.on(Hls.Events.ERROR, function (_event, data) {
+          if (data && data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hlsInstance.startLoad();
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance.recoverMediaError();
+            else {
+              status.textContent = 'No fue posible conectar con la transmisión';
+              hlsInstance.destroy();
+            }
+          }
+        });
+      } else {
+        status.textContent = 'Este navegador no admite reproducción HLS';
+      }
+    }
+
+    async function toggleRadio() {
+      prepareStream();
+      if (audio.paused) {
+        try {
+          await audio.play();
+          toggle.setAttribute('aria-label', 'Pausar la radio');
+          status.textContent = 'Radio reproduciendo';
+        } catch (_error) {
+          status.textContent = 'No se pudo iniciar la radio. Intenta nuevamente.';
+        }
+      } else {
+        audio.pause();
+        toggle.setAttribute('aria-label', 'Reproducir la radio');
+        status.textContent = 'Radio pausada';
+      }
+    }
+
+    toggle.addEventListener('click', toggleRadio);
+
+  </script>
+</body>
+</html>
